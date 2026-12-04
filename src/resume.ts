@@ -49,3 +49,13 @@ export function decideOnResume({
 
   return { lock: true, reason: 'grace-elapsed' };
 }
+
+/**
+ * Which callback a status change fires. A cold start into 'locked' is not a
+ * lock event — nothing was open to close.
+ */
+export function lockTransition(from: LockStatus, to: LockStatus): 'lock' | 'unlock' | null {
+  if (from === 'unlocked' && to === 'locked') return 'lock';
+  if (from !== 'unlocked' && to === 'unlocked') return 'unlock';
+  return null;
+}

@@ -29,7 +29,8 @@
   "license": "MIT",
   "peerDependencies": {
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "expo-secure-store": "*"
   },
   "devDependencies": {
     "@types/jest": "^29.5.12",
@@ -41,5 +42,10 @@
   "files": [
     "dist",
     "src"
-  ]
+  ],
+  "peerDependenciesMeta": {
+    "expo-secure-store": {
+      "optional": true
+    }
+  }
 }

@@ -11,17 +11,32 @@
 export {
   LOCKOUT_FREE_ATTEMPTS,
   LOCKOUT_SCHEDULE_MS,
+  DEFAULT_LOCKOUT_POLICY,
   AUTO_LOCK_GRACE_MS,
   NO_LOCKOUT,
   lockoutDelayMs,
   evaluateLockout,
   recordFailure,
+  validateLockoutPolicy,
   shouldAutoLock,
   formatRemaining,
 } from './lockout';
-export type { LockoutState, LockoutVerdict } from './lockout';
+export type { LockoutState, LockoutVerdict, LockoutPolicy } from './lockout';
 
-export { decideOnResume } from './resume';
+export {
+  secureStoreLockoutStorage,
+  memoryLockoutStorage,
+  DEFAULT_LOCKOUT_STORAGE_KEY,
+} from './storage';
+export type { LockoutStorage } from './storage';
+
+export { createAttempter } from './attempt';
+export type { VerifyResult, AttemptOutcome, Verify, AttempterDeps } from './attempt';
+
+export { useUnlock } from './useUnlock';
+export type { UnlockState } from './useUnlock';
+
+export { decideOnResume, lockTransition } from './resume';
 export type { LockStatus, ResumeInput, ResumeDecision } from './resume';
 
 export { LockProvider, useLock, useAutoLockSuppression } from './LockProvider';

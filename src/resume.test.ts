@@ -1,5 +1,5 @@
 import { AUTO_LOCK_GRACE_MS } from './lockout';
-import { decideOnResume, ResumeInput } from './resume';
+import { decideOnResume, lockTransition, ResumeInput } from './resume';
 
 const T = 1_000_000;
 
@@ -42,5 +42,19 @@ describe('decideOnResume', () => {
       lock: false,
       reason: 'within-grace',
     });
+  });
+});
+
+describe('lockTransition — which callback a status change fires', () => {
+  it.each([
+    ['unlocked', 'locked', 'lock'],
+    ['locked', 'unlocked', 'unlock'],
+    ['setup', 'unlocked', 'unlock'],
+    ['checking', 'locked', null],
+    ['checking', 'setup', null],
+    ['locked', 'locked', null],
+    ['unlocked', 'unlocked', null],
+  ] as const)('%s → %s fires %p', (from, to, expected) => {
+    expect(lockTransition(from, to)).toBe(expected);
   });
 });

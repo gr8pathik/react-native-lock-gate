@@ -6,6 +6,9 @@
  */
 import {
   LOCKOUT_FREE_ATTEMPTS,
+  LOCKOUT_SCHEDULE_MS,
+  DEFAULT_LOCKOUT_POLICY,
+  validateLockoutPolicy,
   AUTO_LOCK_GRACE_MS,
   NO_LOCKOUT,
   lockoutDelayMs,
@@ -14,6 +17,7 @@ import {
   shouldAutoLock,
   formatRemaining,
 } from './lockout';
+import type { LockoutPolicy } from './lockout';
 
 const T = 1_000_000; // arbitrary "now"
 
@@ -240,5 +244,58 @@ describe('formatRemaining', () => {
 
   it('rounds up so the countdown never shows zero while still locked', () => {
     expect(formatRemaining(1)).toBe('1 second');
+  });
+});
+
+describe('a custom lockout policy', () => {
+  const strict: LockoutPolicy = { freeAttempts: 3, delaysMs: [60_000, 300_000] };
+
+  it('locks on the attempt after the free ones', () => {
+    expect(lockoutDelayMs(3, strict)).toBe(0);
+    expect(lockoutDelayMs(4, strict)).toBe(60_000);
+  });
+
+  it('repeats its last delay', () => {
+    expect(lockoutDelayMs(5, strict)).toBe(300_000);
+    expect(lockoutDelayMs(40, strict)).toBe(300_000);
+  });
+
+  it('allows no free attempts', () => {
+    expect(lockoutDelayMs(1, { freeAttempts: 0, delaysMs: [5_000] })).toBe(5_000);
+  });
+
+  it('is what recordFailure applies', () => {
+    let state = NO_LOCKOUT;
+    for (let i = 0; i < 4; i++) state = recordFailure(state, T, strict);
+    expect(state).toEqual({ failureCount: 4, lockedUntil: T + 60_000 });
+  });
+
+  it('defaults to the built-in schedule when omitted', () => {
+    expect(DEFAULT_LOCKOUT_POLICY).toEqual({
+      freeAttempts: LOCKOUT_FREE_ATTEMPTS,
+      delaysMs: LOCKOUT_SCHEDULE_MS,
+    });
+  });
+});
+
+describe('validateLockoutPolicy — throws rather than guessing', () => {
+  it('accepts the default and the README examples', () => {
+    expect(() => validateLockoutPolicy(DEFAULT_LOCKOUT_POLICY)).not.toThrow();
+    expect(() => validateLockoutPolicy({ freeAttempts: 5, delaysMs: [30_000] })).not.toThrow();
+    expect(() =>
+      validateLockoutPolicy({ freeAttempts: 0, delaysMs: [5_000, 60_000, 3_600_000] }),
+    ).not.toThrow();
+  });
+
+  it.each([
+    ['negative free attempts', { freeAttempts: -1, delaysMs: [1] }],
+    ['fractional free attempts', { freeAttempts: 2.5, delaysMs: [1] }],
+    ['NaN free attempts', { freeAttempts: NaN, delaysMs: [1] }],
+    ['no delays', { freeAttempts: 3, delaysMs: [] }],
+    ['a zero delay', { freeAttempts: 3, delaysMs: [30_000, 0] }],
+    ['a negative delay', { freeAttempts: 3, delaysMs: [-5] }],
+    ['an infinite delay', { freeAttempts: 3, delaysMs: [Infinity] }],
+  ])('rejects %s', (_label, policy) => {
+    expect(() => validateLockoutPolicy(policy)).toThrow(/lockout/i);
   });
 });

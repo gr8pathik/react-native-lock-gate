@@ -27,8 +27,17 @@ import React, {
   useState,
 } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import { AUTO_LOCK_GRACE_MS } from './lockout';
-import { decideOnResume, LockStatus } from './resume';
+import { createAttempter, Verify, AttemptOutcome } from './attempt';
+import {
+  AUTO_LOCK_GRACE_MS,
+  DEFAULT_LOCKOUT_POLICY,
+  LockoutPolicy,
+  LockoutState,
+  NO_LOCKOUT,
+  validateLockoutPolicy,
+} from './lockout';
+import { decideOnResume, lockTransition, LockStatus } from './resume';
+import { DEFAULT_LOCKOUT_STORAGE_KEY, LockoutStorage, secureStoreLockoutStorage } from './storage';
 
 export interface LockLogger {
   log(message: string): void;
@@ -41,6 +50,17 @@ export interface LockProviderProps {
   graceMs?: number;
   /** Receives lock decisions. Messages carry reasons, never user data. */
   logger?: LockLogger;
+  /**
+   * Where the wrong-attempt counter lives. Read once, on mount. Defaults to
+   * expo-secure-store under DEFAULT_LOCKOUT_STORAGE_KEY.
+   */
+  storage?: LockoutStorage;
+  /** Free attempts, then the waits. Throws on an invalid policy. */
+  lockout?: LockoutPolicy;
+  /** The app has just locked. Close databases and drop keys here. */
+  onLock?: () => void;
+  /** The app has just unlocked. */
+  onUnlock?: () => void;
   children: React.ReactNode;
 }
 
@@ -55,6 +75,11 @@ export interface LockContextValue {
    * progress. Returns the release function; always call it.
    */
   suppressAutoLock: (reason: string) => () => void;
+  /** The persisted failure count and lockout expiry. */
+  lockoutState: LockoutState;
+  lockoutPolicy: LockoutPolicy;
+  /** Run the app's secret check. See useUnlock. */
+  attempt: (verify: Verify) => Promise<AttemptOutcome>;
 }
 
 const LockContext = createContext<LockContextValue | null>(null);
@@ -63,9 +88,19 @@ export const LockProvider: React.FC<LockProviderProps> = ({
   isSetUp,
   graceMs = AUTO_LOCK_GRACE_MS,
   logger,
+  storage,
+  lockout = DEFAULT_LOCKOUT_POLICY,
+  onLock,
+  onUnlock,
   children,
 }) => {
+  // Validated on every render so a bad policy fails at mount, loudly, rather
+  // than enforcing a lockout nobody asked for.
+  validateLockoutPolicy(lockout);
+
   const [status, setStatus] = useState<LockStatus>('checking');
+  const [lockoutState, setLockoutState] = useState<LockoutState>(NO_LOCKOUT);
+  const lockoutStateRef = useRef(lockoutState);
 
   const appState = useRef<AppStateStatus>(AppState.currentState);
   const backgroundedAt = useRef<number | null>(null);
@@ -78,6 +113,17 @@ export const LockProvider: React.FC<LockProviderProps> = ({
   loggerRef.current = logger;
   const graceRef = useRef(graceMs);
   graceRef.current = graceMs;
+  const policyRef = useRef(lockout);
+  policyRef.current = lockout;
+  const onLockRef = useRef(onLock);
+  onLockRef.current = onLock;
+  const onUnlockRef = useRef(onUnlock);
+  onUnlockRef.current = onUnlock;
+
+  // Created once. Swapping storage mid-session would split the counter.
+  const [store] = useState<LockoutStorage>(
+    () => storage ?? secureStoreLockoutStorage(DEFAULT_LOCKOUT_STORAGE_KEY),
+  );
 
   /**
    * Active suppressions, by reason. A counter rather than a boolean so two
@@ -105,8 +151,10 @@ export const LockProvider: React.FC<LockProviderProps> = ({
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const setUp = await isSetUpRef.current();
+      const [setUp, saved] = await Promise.all([isSetUpRef.current(), readSaved(store)]);
       if (cancelled) return;
+      lockoutStateRef.current = saved;
+      setLockoutState(saved);
       setStatus(setUp ? 'locked' : 'setup');
     })();
     return () => {
@@ -115,6 +163,44 @@ export const LockProvider: React.FC<LockProviderProps> = ({
   }, []);
 
   const markUnlocked = useCallback(() => setStatus('unlocked'), []);
+
+  async function readSaved(from: LockoutStorage): Promise<LockoutState> {
+    try {
+      return (await from.read()) ?? NO_LOCKOUT;
+    } catch (error) {
+      // Unreadable storage must not lock anyone out permanently.
+      loggerRef.current?.log(
+        `Could not read the attempt counter: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return NO_LOCKOUT;
+    }
+  }
+
+  const [attempt] = useState(() =>
+    createAttempter({
+      storage: store,
+      get policy() {
+        return policyRef.current;
+      },
+      now: () => Date.now(),
+      getState: () => lockoutStateRef.current,
+      setState: (next) => {
+        lockoutStateRef.current = next;
+        setLockoutState(next);
+      },
+      onUnlocked: () => setStatus('unlocked'),
+      logger: { log: (m) => loggerRef.current?.log(m) },
+    }),
+  );
+
+  const previousStatus = useRef<LockStatus>(status);
+  useEffect(() => {
+    const previous = previousStatus.current;
+    previousStatus.current = status;
+    const transition = lockTransition(previous, status);
+    if (transition === 'lock') onLockRef.current?.();
+    if (transition === 'unlock') onUnlockRef.current?.();
+  }, [status]);
 
   const lockNow = useCallback(() => {
     setStatus((prev) => (prev === 'unlocked' ? 'locked' : prev));
@@ -159,8 +245,16 @@ export const LockProvider: React.FC<LockProviderProps> = ({
   }, []);
 
   const value = useMemo(
-    () => ({ status, markUnlocked, lockNow, suppressAutoLock }),
-    [status, markUnlocked, lockNow, suppressAutoLock],
+    () => ({
+      status,
+      markUnlocked,
+      lockNow,
+      suppressAutoLock,
+      lockoutState,
+      lockoutPolicy: lockout,
+      attempt,
+    }),
+    [status, markUnlocked, lockNow, suppressAutoLock, lockoutState, lockout, attempt],
   );
 
   return <LockContext.Provider value={value}>{children}</LockContext.Provider>;

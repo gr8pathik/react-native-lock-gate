@@ -52,15 +52,51 @@ export interface LockoutVerdict {
   remainingMs: number;
 }
 
+/** Free attempts, then escalating waits. The last wait repeats. */
+export interface LockoutPolicy {
+  /** Wrong attempts allowed before the first wait. A whole number, 0 or more. */
+  freeAttempts: number;
+  /** Waits after that, in ms. At least one; every entry above 0. */
+  delaysMs: readonly number[];
+}
+
+export const DEFAULT_LOCKOUT_POLICY: LockoutPolicy = {
+  freeAttempts: LOCKOUT_FREE_ATTEMPTS,
+  delaysMs: LOCKOUT_SCHEDULE_MS,
+};
+
+/**
+ * Throws on a policy that cannot be enforced as written. A guessed fallback
+ * would be a lockout the app never asked for — weaker or stricter — with
+ * nothing to say so.
+ */
+export function validateLockoutPolicy(policy: LockoutPolicy): void {
+  const { freeAttempts, delaysMs } = policy;
+  if (!Number.isInteger(freeAttempts) || freeAttempts < 0) {
+    throw new Error(`lockout.freeAttempts must be a whole number >= 0, got ${freeAttempts}`);
+  }
+  if (delaysMs.length === 0) {
+    throw new Error('lockout.delaysMs needs at least one delay');
+  }
+  for (const delay of delaysMs) {
+    if (!Number.isFinite(delay) || delay <= 0) {
+      throw new Error(`lockout.delaysMs entries must be finite and > 0, got ${delay}`);
+    }
+  }
+}
+
 /**
  * How long the Nth consecutive failure locks the user out.
  * Returns 0 for the free attempts; caps at the last scheduled delay.
  */
-export function lockoutDelayMs(failureCount: number): number {
-  if (failureCount <= LOCKOUT_FREE_ATTEMPTS) return 0;
+export function lockoutDelayMs(
+  failureCount: number,
+  policy: LockoutPolicy = DEFAULT_LOCKOUT_POLICY,
+): number {
+  if (failureCount <= policy.freeAttempts) return 0;
 
-  const index = failureCount - LOCKOUT_FREE_ATTEMPTS - 1;
-  return LOCKOUT_SCHEDULE_MS[Math.min(index, LOCKOUT_SCHEDULE_MS.length - 1)];
+  const index = failureCount - policy.freeAttempts - 1;
+  return policy.delaysMs[Math.min(index, policy.delaysMs.length - 1)];
 }
 
 /**
@@ -81,9 +117,13 @@ export function evaluateLockout(state: LockoutState, now: number): LockoutVerdic
  * Never destructive: this only ever increments a counter and sets a future
  * timestamp. There is no branch anywhere in this module that deletes data.
  */
-export function recordFailure(state: LockoutState, now: number): LockoutState {
+export function recordFailure(
+  state: LockoutState,
+  now: number,
+  policy: LockoutPolicy = DEFAULT_LOCKOUT_POLICY,
+): LockoutState {
   const failureCount = state.failureCount + 1;
-  const delay = lockoutDelayMs(failureCount);
+  const delay = lockoutDelayMs(failureCount, policy);
 
   return {
     failureCount,

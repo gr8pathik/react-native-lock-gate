@@ -64,20 +64,19 @@ No native code of its own. `expo-secure-store` is optional; it's used only by th
 
 ---
 
-## Quick start 🔜
+## Quick start ✅
 
 **1. Wrap the app, once, above your navigator.**
 
 ```tsx
 // app/_layout.tsx
-import { LockProvider, LockGate } from 'expo-lock-gate';
-import { secureStoreLockoutStorage } from 'expo-lock-gate/secure-store';
+import { LockProvider, LockGate, secureStoreLockoutStorage } from 'expo-lock-gate';
 
 export default function RootLayout() {
   return (
     <LockProvider
       isSetUp={async () => (await SecureStore.getItemAsync('has-pin')) === 'yes'}
-      storage={secureStoreLockoutStorage('my-app-lockout')}
+      storage={secureStoreLockoutStorage('my-app-lockout')} // optional
       lockout={{ freeAttempts: 3, delaysMs: [60_000, 5 * 60_000] }} // optional
       onLock={() => database.close()}
     >
@@ -142,7 +141,7 @@ That's the whole integration.
 | `locked`   | `unlockScreen` only | Your app is **not mounted**                                                |
 | `unlocked` | your app            |                                                                            |
 
-### Escalating lockout ✅ (configurable 🔜)
+### Escalating lockout ✅
 
 Two numbers describe every lockout: **how many free tries**, then **the list of waits**. The last wait repeats forever.
 
@@ -157,7 +156,7 @@ Two numbers describe every lockout: **how many free tries**, then **the list of 
 | 8                     | 15 minutes           |
 | 9 and every one after | 30 minutes           |
 
-**Your own policy** 🔜, through the `lockout` prop:
+**Your own policy**, through the `lockout` prop:
 
 ```ts
 interface LockoutPolicy {
@@ -193,7 +192,7 @@ The counter resets **only** on a successful unlock. The library never deletes da
 
 The timer starts on `inactive` **or** `background`, because iOS sends `inactive` first.
 
-### Attempt results 🔜
+### Attempt results ✅
 
 Your verifier returns one of three results. This is how the library can count only real wrong tries.
 
@@ -203,7 +202,7 @@ Your verifier returns one of three results. This is how the library can count on
 | `'wrong-secret'` | The user typed the wrong thing                                             | **Yes**                            |
 | `'unavailable'`  | Not the user's fault: a corrupt file, a hardware error, storage unreadable | **No**                             |
 
-### How does the library know the secret is right? It doesn't 🔜
+### How does the library know the secret is right? It doesn't ✅
 
 **The library never sees, checks or stores the secret.** Your app checks it and tells the library the answer.
 
@@ -279,8 +278,8 @@ attempt(async () => {
 
 | Timing                                           | Prop                   | Default                                                  | Status |
 | ------------------------------------------------ | ---------------------- | -------------------------------------------------------- | ------ |
-| Wrong tries allowed before any wait              | `lockout.freeAttempts` | `4`                                                      | 🔜     |
-| Wait after each further wrong try (30 s, 1 min…) | `lockout.delaysMs`     | `[30 s, 1 min, 5 min, 15 min, 30 min]`; the last repeats | 🔜     |
+| Wrong tries allowed before any wait              | `lockout.freeAttempts` | `4`                                                      | ✅     |
+| Wait after each further wrong try (30 s, 1 min…) | `lockout.delaysMs`     | `[30 s, 1 min, 5 min, 15 min, 30 min]`; the last repeats | ✅     |
 | Time away before the app auto-locks              | `graceMs`              | `15_000` (15 s)                                          | ✅     |
 | Extra hold after a picker closes                 | none (fixed)           | `1_500` (1.5 s), Android timing fix                      | ✅     |
 
@@ -298,7 +297,7 @@ Examples:
 
 ## API reference
 
-### `<LockProvider>` ✅ (props marked 🔜 are planned)
+### `<LockProvider>` ✅
 
 Owns lock state. Place it above your navigator, once.
 
@@ -307,11 +306,11 @@ Owns lock state. Place it above your navigator, once.
 | `isSetUp`        | `() => Promise<boolean>`         | required              | ✅ Called once on mount                                                  |
 | `graceMs`        | `number`                         | `15_000`              | ✅ Time away before locking                                              |
 | `logger`         | `{ log(message: string): void }` | none                  | ✅ Receives decisions with reasons. Never receives secrets               |
-| `storage`        | `LockoutStorage`                 | required in 0.1       | 🔜 Where the wrong-try counter lives                                     |
-| `lockout`        | `LockoutPolicy`                  | 4 free, 30 s → 30 min | 🔜 Free tries, then the waits. See "Escalating lockout" above            |
+| `storage`        | `LockoutStorage`                 | expo-secure-store     | ✅ Where the wrong-try counter lives. Read once, on mount                |
+| `lockout`        | `LockoutPolicy`                  | 4 free, 30 s → 30 min | ✅ Free tries, then the waits. See "Escalating lockout" above            |
 | `onWrongAttempt` | `(failureCount: number) => void` | none                  | 💭 Lets the app react to repeated failures its own way                   |
-| `onLock`         | `() => void`                     | none                  | 🔜 Called when the app locks. **Close your database and drop keys here** |
-| `onUnlock`       | `() => void`                     | none                  | 🔜 Called after a successful unlock                                      |
+| `onLock`         | `() => void`                     | none                  | ✅ Called when the app locks. **Close your database and drop keys here** |
+| `onUnlock`       | `() => void`                     | none                  | ✅ Called after a successful unlock                                      |
 
 ### `<LockGate>` ✅
 
@@ -324,14 +323,14 @@ Owns lock state. Place it above your navigator, once.
 
 For anywhere in the app.
 
-| Returns                    | Type                                              |                                                                           |
-| -------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------- |
-| `status`                   | `'checking' \| 'setup' \| 'locked' \| 'unlocked'` |                                                                           |
-| `markUnlocked()`           | `() => void`                                      | Call after setup completes. (The unlock screen uses `attempt` instead 🔜) |
-| `lockNow()`                | `() => void`                                      | A "Lock now" button, or log out                                           |
-| `suppressAutoLock(reason)` | `(reason: string) => () => void`                  | Start a hold; **always call** the returned release                        |
+| Returns                    | Type                                              |                                                                        |
+| -------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `status`                   | `'checking' \| 'setup' \| 'locked' \| 'unlocked'` |                                                                        |
+| `markUnlocked()`           | `() => void`                                      | Call after setup completes. (The unlock screen uses `attempt` instead) |
+| `lockNow()`                | `() => void`                                      | A "Lock now" button, or log out                                        |
+| `suppressAutoLock(reason)` | `(reason: string) => () => void`                  | Start a hold; **always call** the returned release                     |
 
-### `useUnlock()` 🔜
+### `useUnlock()` ✅
 
 For your unlock screen.
 
@@ -341,10 +340,20 @@ For your unlock screen.
 | `remainingMs`      | `number`                                                                                      | Time left; updates every second while locked out       |
 | `totalMs`          | `number`                                                                                      | Length of the current wait (for progress bars)         |
 | `failureCount`     | `number`                                                                                      | Consecutive wrong tries                                |
+| `lockedUntil`      | `number \| null`                                                                              | When the current wait ends (epoch ms)                  |
 | `freeAttemptsLeft` | `number`                                                                                      | Tries left before the first wait                       |
 | `attempt(verify)`  | `(verify: () => Promise<'ok' \| 'wrong-secret' \| 'unavailable'>) => Promise<AttemptOutcome>` | Runs your check, records the result, unlocks on `'ok'` |
 
 `attempt` **refuses before calling `verify`** while locked out. That matters when verifying is expensive (key derivation) or rate-limited (a server).
+`AttemptOutcome` is what `verify` returned, or one of two values that mean **`verify` was never called**:
+
+| Outcome        | Meaning                                                                          |
+| -------------- | -------------------------------------------------------------------------------- |
+| `'locked-out'` | A wait is still running                                                          |
+| `'busy'`       | Another attempt hasn't finished. Two at once would record two wrong tries as one |
+
+If `verify` **throws**, `attempt` rejects with that error and records nothing. A throw is treated as a bug in your verifier, not as a wrong secret. Return `'unavailable'` yourself for failures that aren't the user's fault.
+
 _(The interactive demo called this `reportAttempt(result)`. It changed to `attempt(verify)` so the lockout check can't be skipped by calling the verifier first.)_
 
 ### `useExternalActivity()` ✅
@@ -364,7 +373,7 @@ Declarative hold, e.g. while a form has unsaved input:
 useAutoLockSuppression(form.isDirty, 'unsaved form');
 ```
 
-### `LockoutStorage` 🔜
+### `LockoutStorage` ✅
 
 ```ts
 interface LockoutStorage {
@@ -375,7 +384,14 @@ interface LockoutStorage {
 ```
 
 Must live **outside** anything the secret unlocks. A wrong secret can't open an encrypted store, so a counter inside it could never be incremented.
-Ready-made: `secureStoreLockoutStorage(key)` from `expo-lock-gate/secure-store` 🔜.
+Ready-made:
+
+| Adapter                          |                                                                                                                                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secureStoreLockoutStorage(key)` | The default. Keystore-backed, stored as JSON. Throws at mount on a key secure-store would refuse. A corrupt saved value reads as "no state", never as a permanent lock |
+| `memoryLockoutStorage()`         | Tests and demos only. Killing the app resets the count                                                                                                                 |
+
+If `write` fails, the attempt still counts for this session and the failure goes to `logger`.
 
 ### Pure functions ✅
 
@@ -384,13 +400,15 @@ No React, no clock. `now` is always passed in, so you can test them and use them
 | Function                                                          |                                                                |
 | ----------------------------------------------------------------- | -------------------------------------------------------------- |
 | `evaluateLockout(state, now)`                                     | `{ isLockedOut, remainingMs }`                                 |
-| `recordFailure(state, now, policy?)`                              | The next `LockoutState` after one wrong try (`policy` 🔜)      |
-| `lockoutDelayMs(failureCount, policy?)`                           | The wait for the Nth failure (`policy` 🔜)                     |
+| `recordFailure(state, now, policy?)`                              | The next `LockoutState` after one wrong try                    |
+| `lockoutDelayMs(failureCount, policy?)`                           | The wait for the Nth failure                                   |
 | `shouldAutoLock(backgroundedAt, now, graceMs?)`                   | `boolean`                                                      |
 | `decideOnResume({ status, backgroundedAt, now, holds, graceMs })` | `{ lock, reason }`                                             |
 | `formatRemaining(ms)`                                             | `"30 seconds"`, `"4 minutes"` (English; translate in your app) |
 
-Constants: `DEFAULT_LOCKOUT_POLICY` 🔜, `LOCKOUT_FREE_ATTEMPTS` (4), `LOCKOUT_SCHEDULE_MS`, `AUTO_LOCK_GRACE_MS` (15 000), `NO_LOCKOUT`, `RELEASE_TAIL_MS` (1 500).
+Also `validateLockoutPolicy(policy)` (throws) and `lockTransition(from, to)` (`'lock' | 'unlock' | null`).
+
+Constants: `DEFAULT_LOCKOUT_POLICY`, `DEFAULT_LOCKOUT_STORAGE_KEY` (`lock-gate.lockout`), `LOCKOUT_FREE_ATTEMPTS` (4), `LOCKOUT_SCHEDULE_MS`, `AUTO_LOCK_GRACE_MS` (15 000), `NO_LOCKOUT`, `RELEASE_TAIL_MS` (1 500).
 
 ---
 
@@ -398,7 +416,7 @@ Constants: `DEFAULT_LOCKOUT_POLICY` 🔜, `LOCKOUT_FREE_ATTEMPTS` (4), `LOCKOUT_
 
 | Limit                                     | Detail                                                                                                                                                                      |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **The gate is UI, not encryption**        | It stops the app rendering. It does not encrypt anything. Use `onLock` 🔜 to close databases and drop keys                                                                  |
+| **The gate is UI, not encryption**        | It stops the app rendering. It does not encrypt anything. Use `onLock` to close databases and drop keys                                                                     |
 | **Clearing app data resets the counter**  | On Android, wiping app data removes the stored counter. The lockout is a speed bump against someone holding the phone, not a cryptographic limit                            |
 | **Moving the clock forward skips a wait** | Waits use wall-clock time. Moving the clock back only makes them longer                                                                                                     |
 | **The app-switcher snapshot**             | On Android the background event arrives after the snapshot is taken, so JS can't hide it. Use `FLAG_SECURE` or `expo-screen-capture`'s `enableAppSwitcherProtectionAsync()` |
@@ -437,10 +455,10 @@ Check the [expo-screen-capture docs](https://docs.expo.dev/versions/latest/sdk/s
 
 ## Roadmap
 
-| Version | Adds                                                                                                                                                  |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.1 🔜  | `useUnlock` + `attempt`, `LockoutStorage` + the secure-store adapter, `lockout` policy prop, `onLock`/`onUnlock`, example app, iOS-simulator verified |
-| 0.2 💭  | Optional biometric step (`expo-local-authentication`) reporting through the same `attempt`; `onWrongAttempt`                                          |
+| Version | Adds                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.1 🔜  | ✅ `useUnlock` + `attempt`, `LockoutStorage` + adapters, `lockout` policy prop, `onLock`/`onUnlock`. 🔜 example app, iOS-simulator verified |
+| 0.2 💭  | Optional biometric step (`expo-local-authentication`) reporting through the same `attempt`; `onWrongAttempt`                                |
 
 ## Example app 🔜
 
