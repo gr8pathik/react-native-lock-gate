@@ -1,14 +1,20 @@
 {
   "expo": {
-    "name": "Lock Gate Demo",
-    "slug": "lock-gate-demo",
-    "scheme": "lockgatedemo",
+    "name": "react-native-lock-gate example",
+    "slug": "react-native-lock-gate-example",
+    "scheme": "lockgateexample",
     "version": "0.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "android": { "package": "com.pathik.lockgatedemo" },
-    "ios": { "bundleIdentifier": "com.pathik.lockgatedemo" },
-    "plugins": ["expo-router", "expo-secure-store"]
+    "android": {
+      "package": "com.pathik.lockgate.example"
+    },
+    "ios": {
+      "bundleIdentifier": "com.pathik.lockgate.example"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
   }
 }

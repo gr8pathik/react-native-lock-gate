@@ -1,6 +1,6 @@
 /** Every word the demo shows, in one place. */
 export const S = {
-  appName: 'Lock Gate Demo',
+  appName: 'react-native-lock-gate example',
 
   setupPatternTitle: 'Draw an unlock pattern',
   setupPatternConfirm: 'Draw it again to confirm',

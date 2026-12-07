@@ -483,7 +483,7 @@ Check the [expo-screen-capture docs](https://docs.expo.dev/versions/latest/sdk/s
 passphrase — sharing **one** wrong-attempt counter, to prove nothing here assumes a PIN pad. Its
 home screen shows the live lock state, a file picker with and without a hold, and a log of
 `onLock`, `onUnlock` and the library's own reasons (also printed to the console as
-`[lock-gate-demo] …`). "Reset demo" uses `resetToSetup()`.
+`[lock-gate-example] …`). "Reset demo" uses `resetToSetup()`.
 
 ```bash
 cd example && npx expo run:android    # or: npx expo run:ios

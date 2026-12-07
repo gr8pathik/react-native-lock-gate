@@ -22,7 +22,7 @@ export function logEvent(kind: DemoEvent['kind'], text: string): void {
   listeners.forEach((l) => l());
   // Mirrors the on-screen log to Metro so a test can be read without a screenshot.
   // Safe because event text never carries a secret or a file name.
-  console.log(`[lock-gate-demo] ${clock(at)} ${kind}: ${text}`);
+  console.log(`[lock-gate-example] ${clock(at)} ${kind}: ${text}`);
 }
 
 export function clearEvents(): void {

@@ -1,22 +1,23 @@
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
 
-// Find the project and workspace directories
+// The example runs the library straight from ../src (installed as "file:.."), so an
+// edit to the library shows up on reload with no build step.
 const projectRoot = __dirname;
-const monorepoRoot = path.resolve(projectRoot, '../../..');
+const libraryRoot = path.resolve(projectRoot, '..');
+const libraryModules = path.join(libraryRoot, 'node_modules');
 
 const config = getDefaultConfig(projectRoot);
 
-// 1. Watch all files within the monorepo (merge with defaults)
-config.watchFolders = [...(config.watchFolders || []), monorepoRoot];
+config.watchFolders = [libraryRoot];
 
-// 2. Let Metro know where to resolve packages and in what order
-config.resolver.nodeModulesPaths = [
-  path.resolve(projectRoot, 'node_modules'),
-  path.resolve(monorepoRoot, 'node_modules'),
-];
-
-// 3. Force Metro to resolve modules from the project root first
-config.resolver.disableHierarchicalLookup = false;
+// The library's own node_modules holds react and react-native as dev dependencies
+// (for its type-check). If Metro could see them, the library would get a second React
+// and every hook would throw. Hide that folder so the library resolves react,
+// react-native and expo-secure-store from the example — exactly as an app that
+// installed it from npm would.
+const escape = (p) => p.replace(/[/\\]/g, '[/\\\\]').replace(/\./g, '\\.');
+config.resolver.blockList = [new RegExp(`^${escape(libraryModules)}[/\\\\].*$`)];
+config.resolver.nodeModulesPaths = [path.join(projectRoot, 'node_modules')];
 
 module.exports = config;
