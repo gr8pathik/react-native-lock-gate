@@ -323,12 +323,13 @@ Owns lock state. Place it above your navigator, once.
 
 For anywhere in the app.
 
-| Returns                    | Type                                              |                                                                        |
-| -------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| `status`                   | `'checking' \| 'setup' \| 'locked' \| 'unlocked'` |                                                                        |
-| `markUnlocked()`           | `() => void`                                      | Call after setup completes. (The unlock screen uses `attempt` instead) |
-| `lockNow()`                | `() => void`                                      | A "Lock now" button, or log out                                        |
-| `suppressAutoLock(reason)` | `(reason: string) => () => void`                  | Start a hold; **always call** the returned release                     |
+| Returns                    | Type                                              |                                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`                   | `'checking' \| 'setup' \| 'locked' \| 'unlocked'` |                                                                                                                                                                   |
+| `markUnlocked()`           | `() => void`                                      | Call after setup completes. (The unlock screen uses `attempt` instead)                                                                                            |
+| `lockNow()`                | `() => void`                                      | A "Lock now" button, or log out                                                                                                                                   |
+| `suppressAutoLock(reason)` | `(reason: string) => () => void`                  | Start a hold; **always call** the returned release                                                                                                                |
+| `resetToSetup()`           | `() => Promise<void>`                             | "Forgot it → erase everything". Delete your secret **first**, then call this: it clears the counter and returns to `setup`. Fires neither `onLock` nor `onUnlock` |
 
 ### `useUnlock()` ✅
 

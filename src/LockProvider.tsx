@@ -36,6 +36,7 @@ import {
   NO_LOCKOUT,
   validateLockoutPolicy,
 } from './lockout';
+import { resetToSetup as runResetToSetup } from './reset';
 import { decideOnResume, lockTransition, LockStatus } from './resume';
 import { DEFAULT_LOCKOUT_STORAGE_KEY, LockoutStorage, secureStoreLockoutStorage } from './storage';
 
@@ -80,6 +81,11 @@ export interface LockContextValue {
   lockoutPolicy: LockoutPolicy;
   /** Run the app's secret check. See useUnlock. */
   attempt: (verify: Verify) => Promise<AttemptOutcome>;
+  /**
+   * Back to first run. Call after erasing the app's own secret: clears the
+   * attempt counter and moves to 'setup'. Fires neither onLock nor onUnlock.
+   */
+  resetToSetup: () => Promise<void>;
 }
 
 const LockContext = createContext<LockContextValue | null>(null);
@@ -202,6 +208,20 @@ export const LockProvider: React.FC<LockProviderProps> = ({
     if (transition === 'unlock') onUnlockRef.current?.();
   }, [status]);
 
+  const resetToSetup = useCallback(
+    () =>
+      runResetToSetup({
+        storage: store,
+        setState: (next) => {
+          lockoutStateRef.current = next;
+          setLockoutState(next);
+        },
+        setStatus,
+        logger: { log: (m) => loggerRef.current?.log(m) },
+      }),
+    [store],
+  );
+
   const lockNow = useCallback(() => {
     setStatus((prev) => (prev === 'unlocked' ? 'locked' : prev));
   }, []);
@@ -253,8 +273,9 @@ export const LockProvider: React.FC<LockProviderProps> = ({
       lockoutState,
       lockoutPolicy: lockout,
       attempt,
+      resetToSetup,
     }),
-    [status, markUnlocked, lockNow, suppressAutoLock, lockoutState, lockout, attempt],
+    [status, markUnlocked, lockNow, suppressAutoLock, lockoutState, lockout, attempt, resetToSetup],
   );
 
   return <LockContext.Provider value={value}>{children}</LockContext.Provider>;
