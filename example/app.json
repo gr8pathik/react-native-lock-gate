@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Lock Gate Demo",
+    "slug": "lock-gate-demo",
+    "scheme": "lockgatedemo",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": { "package": "com.pathik.lockgatedemo" },
+    "ios": { "bundleIdentifier": "com.pathik.lockgatedemo" },
+    "plugins": ["expo-router", "expo-secure-store"]
+  }
+}
