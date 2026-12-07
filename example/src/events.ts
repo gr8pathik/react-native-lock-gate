@@ -17,8 +17,12 @@ let nextId = 0;
 const listeners = new Set<() => void>();
 
 export function logEvent(kind: DemoEvent['kind'], text: string): void {
-  events = [{ id: nextId++, at: Date.now(), kind, text }, ...events].slice(0, MAX);
+  const at = Date.now();
+  events = [{ id: nextId++, at, kind, text }, ...events].slice(0, MAX);
   listeners.forEach((l) => l());
+  // Mirrors the on-screen log to Metro so a test can be read without a screenshot.
+  // Safe because event text never carries a secret or a file name.
+  console.log(`[lock-gate-demo] ${clock(at)} ${kind}: ${text}`);
 }
 
 export function clearEvents(): void {
