@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+example/android/
+example/ios/
+example/.expo/

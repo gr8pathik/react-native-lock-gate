@@ -44,13 +44,13 @@ Every app holding private data needs a lock. Most get these wrong:
 ### How it compares
 
 |                                                          | react-native-lock-gate | expo-with-pincode     | react-native-secure-pin-code | expo-local-authentication |
-| -------------------------------------------------------- | -------------- | --------------------- | ---------------------------- | ------------------------- |
-| You design the screen                                    | ✅             | ✅                    | Partly                       | System prompt             |
-| Gate above navigation                                    | ✅             | ❌ per-screen wrapper | ❌                           | ❌                        |
-| Escalating waits                                         | ✅             | ❌                    | Fixed wait                   | ❌                        |
-| Auto-lock on background                                  | ✅             | Partly                | ❌                           | ❌                        |
-| Holds for pickers / share sheets                         | ✅             | ❌                    | ❌                           | ❌                        |
-| Works with any verifier (encryption, server, biometrics) | ✅             | ❌ stores the PIN     | ❌ stores the PIN            | —                         |
+| -------------------------------------------------------- | ---------------------- | --------------------- | ---------------------------- | ------------------------- |
+| You design the screen                                    | ✅                     | ✅                    | Partly                       | System prompt             |
+| Gate above navigation                                    | ✅                     | ❌ per-screen wrapper | ❌                           | ❌                        |
+| Escalating waits                                         | ✅                     | ❌                    | Fixed wait                   | ❌                        |
+| Auto-lock on background                                  | ✅                     | Partly                | ❌                           | ❌                        |
+| Holds for pickers / share sheets                         | ✅                     | ❌                    | ❌                           | ❌                        |
+| Works with any verifier (encryption, server, biometrics) | ✅                     | ❌ stores the PIN     | ❌ stores the PIN            | —                         |
 
 ---
 
@@ -445,12 +445,12 @@ Constants: `DEFAULT_LOCKOUT_POLICY`, `DEFAULT_LOCKOUT_STORAGE_KEY` (`lock-gate.l
 
 This library locks the app. It does **not** block screenshots, screen recording or the app-switcher preview. That needs native code, and [`expo-screen-capture`](https://docs.expo.dev/versions/latest/sdk/screen-capture/) (maintained by the Expo team) already does it well. Keeping this library free of native code means no rebuild and nothing to break on a React Native upgrade.
 
-| Threat                              | Covered by          |
-| ----------------------------------- | ------------------- |
-| Someone holding your unlocked phone | **react-native-lock-gate**  |
-| Guessing the secret                 | **react-native-lock-gate**  |
-| Screenshots and screen recording    | expo-screen-capture |
-| Content visible in the app switcher | expo-screen-capture |
+| Threat                              | Covered by                 |
+| ----------------------------------- | -------------------------- |
+| Someone holding your unlocked phone | **react-native-lock-gate** |
+| Guessing the secret                 | **react-native-lock-gate** |
+| Screenshots and screen recording    | expo-screen-capture        |
+| Content visible in the app switcher | expo-screen-capture        |
 
 ```tsx
 import * as ScreenCapture from 'expo-screen-capture';
