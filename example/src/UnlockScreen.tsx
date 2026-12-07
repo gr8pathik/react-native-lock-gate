@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { formatRemaining, useUnlock, type Verify } from '@myvault/lock-gate';
+import { formatRemaining, useUnlock, type Verify } from 'react-native-lock-gate';
 import { MIN_DOTS, PatternPad } from './PatternPad';
 import { verifyPassphrase, verifyPattern } from './secrets';
 import { S } from './strings';

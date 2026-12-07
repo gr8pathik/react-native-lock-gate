@@ -9,7 +9,7 @@
     "ios": "expo run:ios"
   },
   "dependencies": {
-    "@myvault/lock-gate": "*",
+    "react-native-lock-gate": "*",
     "expo": "~54.0.31",
     "expo-constants": "~18.0.5",
     "expo-crypto": "~15.0.7",

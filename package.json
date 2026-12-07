@@ -1,5 +1,5 @@
 {
-  "name": "@myvault/lock-gate",
+  "name": "react-native-lock-gate",
   "version": "0.0.0",
   "private": true,
   "description": "Headless app lock for React Native: a gate above navigation, escalating lockout, and background auto-lock with holds",

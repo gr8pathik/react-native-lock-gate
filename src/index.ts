@@ -1,12 +1,10 @@
 /**
- * @myvault/lock-gate
+ * react-native-lock-gate
  *
  * A headless app lock for React Native: a gate above navigation, an
  * escalating lockout policy, and background auto-lock with holds for activity
  * the app itself started. The app supplies every pixel and verifies the
  * secret; this package owns only the rules.
- *
- * Working name for publication: expo-lock-gate.
  */
 export {
   LOCKOUT_FREE_ATTEMPTS,

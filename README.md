@@ -1,12 +1,12 @@
-# expo-lock-gate
+# react-native-lock-gate
 
-> Working name. Internal package name today: `@myvault/lock-gate`. Not yet published.
+> Not yet published. Until 0.1 the API may change.
 
 **A headless app lock for React Native and Expo.**
 You draw the lock screen. This library decides _when_ the app is locked, _how long_ a user must wait after wrong tries, and _when not_ to lock.
 
 ```
- Your app                                 expo-lock-gate
+ Your app                                 react-native-lock-gate
  ─────────────────────────────            ─────────────────────────────
  the unlock screen (any design)    ◀──    locked or unlocked?
  checks the PIN / password / face  ──▶    right, wrong, or device problem?
@@ -43,7 +43,7 @@ Every app holding private data needs a lock. Most get these wrong:
 
 ### How it compares
 
-|                                                          | expo-lock-gate | expo-with-pincode     | react-native-secure-pin-code | expo-local-authentication |
+|                                                          | react-native-lock-gate | expo-with-pincode     | react-native-secure-pin-code | expo-local-authentication |
 | -------------------------------------------------------- | -------------- | --------------------- | ---------------------------- | ------------------------- |
 | You design the screen                                    | ✅             | ✅                    | Partly                       | System prompt             |
 | Gate above navigation                                    | ✅             | ❌ per-screen wrapper | ❌                           | ❌                        |
@@ -57,10 +57,13 @@ Every app holding private data needs a lock. Most get these wrong:
 ## Install 🔜
 
 ```sh
-npx expo install expo-lock-gate expo-secure-store
+npm install react-native-lock-gate
+npx expo install expo-secure-store   # optional: the ready-made lockout storage
 ```
 
-No native code of its own. `expo-secure-store` is optional; it's used only by the ready-made lockout storage adapter.
+No native code of its own, and no dependency on Expo. `expo-secure-store` is used only by the
+ready-made `secureStoreLockoutStorage`; without it, pass your own `storage` (any
+`{ read, write, clear }`, for example backed by `react-native-keychain`).
 
 ---
 
@@ -70,7 +73,7 @@ No native code of its own. `expo-secure-store` is optional; it's used only by th
 
 ```tsx
 // app/_layout.tsx
-import { LockProvider, LockGate, secureStoreLockoutStorage } from 'expo-lock-gate';
+import { LockProvider, LockGate, secureStoreLockoutStorage } from 'react-native-lock-gate';
 
 export default function RootLayout() {
   return (
@@ -91,7 +94,7 @@ export default function RootLayout() {
 **2. Write your unlock screen, any way you like.**
 
 ```tsx
-import { useUnlock, formatRemaining } from 'expo-lock-gate';
+import { useUnlock, formatRemaining } from 'react-native-lock-gate';
 
 function MyUnlockScreen() {
   const { isLockedOut, remainingMs, freeAttemptsLeft, attempt } = useUnlock();
@@ -444,8 +447,8 @@ This library locks the app. It does **not** block screenshots, screen recording 
 
 | Threat                              | Covered by          |
 | ----------------------------------- | ------------------- |
-| Someone holding your unlocked phone | **expo-lock-gate**  |
-| Guessing the secret                 | **expo-lock-gate**  |
+| Someone holding your unlocked phone | **react-native-lock-gate**  |
+| Guessing the secret                 | **react-native-lock-gate**  |
 | Screenshots and screen recording    | expo-screen-capture |
 | Content visible in the app switcher | expo-screen-capture |
 

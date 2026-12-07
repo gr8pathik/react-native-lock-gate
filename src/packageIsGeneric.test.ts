@@ -13,8 +13,7 @@ import * as path from 'path';
 const SRC = __dirname;
 const BANNED = [
   /swakosh/i,
-  /myvault(?!\/lock-gate)/i,
-  /@myvault\/(?!lock-gate)/,
+  /myvault/i,
   /insurance|insurer|policy data|premium|sqlcipher|watermelon/i,
   /\bPIN\b/,
 ];

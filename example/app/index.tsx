@@ -7,7 +7,7 @@ import {
   useExternalActivity,
   useLock,
   useUnlock,
-} from '@myvault/lock-gate';
+} from 'react-native-lock-gate';
 import { clearEvents, clock, logEvent, useEvents } from '../src/events';
 import { resetSecrets } from '../src/secrets';
 import { SetupScreen } from '../src/SetupScreen';

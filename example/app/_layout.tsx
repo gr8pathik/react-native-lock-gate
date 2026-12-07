@@ -4,7 +4,7 @@
  */
 import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { LockGate, LockProvider } from '@myvault/lock-gate';
+import { LockGate, LockProvider } from 'react-native-lock-gate';
 import { logEvent } from '../src/events';
 import { isSetUp, lockoutStorage } from '../src/secrets';
 import { S } from '../src/strings';

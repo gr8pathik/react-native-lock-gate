@@ -9,7 +9,7 @@
  */
 import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
-import { secureStoreLockoutStorage, type VerifyResult } from '@myvault/lock-gate';
+import { secureStoreLockoutStorage, type VerifyResult } from 'react-native-lock-gate';
 
 const PATTERN_KEY = 'lock-gate-demo.pattern';
 const PASSPHRASE_KEY = 'lock-gate-demo.passphrase';
