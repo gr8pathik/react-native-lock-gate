@@ -192,6 +192,18 @@ The counter resets **only** on a successful unlock. The library never deletes da
 
 The timer starts on `inactive` **or** `background`, because iOS sends `inactive` first.
 
+**The platforms differ here** (walked on a real iPhone, iOS 26.3, and an Android emulator, December 2026):
+
+| What the user does                    | iOS                                             | Android                                     |
+| ------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
+| Opens a document picker               | stays `active` (shown inside the app) — no lock | goes to `background` — locks without a hold |
+| Pulls down Control Center / the shade | `inactive` — **locks after 15 s**               | stays `active` — never locks                |
+| Swipes home                           | locks after 15 s                                | locks after 15 s                            |
+
+Wrap every picker, share sheet and camera in `useExternalActivity()` on **both** platforms: it is
+required on Android and harmless on iOS, and you cannot know which behaviour a given system screen
+will have.
+
 ### Attempt results ✅
 
 Your verifier returns one of three results. This is how the library can count only real wrong tries.
@@ -415,13 +427,14 @@ Constants: `DEFAULT_LOCKOUT_POLICY`, `DEFAULT_LOCKOUT_STORAGE_KEY` (`lock-gate.l
 
 ## Security notes — read before relying on it
 
-| Limit                                     | Detail                                                                                                                                                                      |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **The gate is UI, not encryption**        | It stops the app rendering. It does not encrypt anything. Use `onLock` to close databases and drop keys                                                                     |
-| **Clearing app data resets the counter**  | On Android, wiping app data removes the stored counter. The lockout is a speed bump against someone holding the phone, not a cryptographic limit                            |
-| **Moving the clock forward skips a wait** | Waits use wall-clock time. Moving the clock back only makes them longer                                                                                                     |
-| **The app-switcher snapshot**             | On Android the background event arrives after the snapshot is taken, so JS can't hide it. Use `FLAG_SECURE` or `expo-screen-capture`'s `enableAppSwitcherProtectionAsync()` |
-| **No secret handling**                    | The library never receives, stores or logs a secret. Your verifier does that                                                                                                |
+| Limit                                            | Detail                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **The gate is UI, not encryption**               | It stops the app rendering. It does not encrypt anything. Use `onLock` to close databases and drop keys                                                                                                                                                                                                                                                                            |
+| **Clearing app data resets the counter**         | On Android, wiping app data removes the stored counter. The lockout is a speed bump against someone holding the phone, not a cryptographic limit                                                                                                                                                                                                                                   |
+| **On iOS the counter survives deleting the app** | `secureStoreLockoutStorage` writes to the Keychain, which iOS keeps after the app is deleted. A reinstall starts on your unlock screen with the old count — and so do your own secrets if they are in the Keychain. Verified on an iPhone, iOS 26.3. To start fresh on reinstall, keep a flag in ordinary storage (which _is_ wiped) and call `storage.clear()` when it is missing |
+| **Moving the clock forward skips a wait**        | Waits use wall-clock time. Moving the clock back only makes them longer                                                                                                                                                                                                                                                                                                            |
+| **The app-switcher snapshot**                    | On Android the background event arrives after the snapshot is taken, so JS can't hide it. Use `FLAG_SECURE` or `expo-screen-capture`'s `enableAppSwitcherProtectionAsync()`                                                                                                                                                                                                        |
+| **No secret handling**                           | The library never receives, stores or logs a secret. Your verifier does that                                                                                                                                                                                                                                                                                                       |
 
 ---
 
@@ -456,11 +469,19 @@ Check the [expo-screen-capture docs](https://docs.expo.dev/versions/latest/sdk/s
 
 ## Roadmap
 
-| Version | Adds                                                                                                                                        |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.1 🔜  | ✅ `useUnlock` + `attempt`, `LockoutStorage` + adapters, `lockout` policy prop, `onLock`/`onUnlock`. 🔜 example app, iOS-simulator verified |
-| 0.2 💭  | Optional biometric step (`expo-local-authentication`) reporting through the same `attempt`; `onWrongAttempt`                                |
+| Version | Adds                                                                                                                                                                                                                                                                                                        |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.1 🔜  | ✅ `useUnlock` + `attempt`, `LockoutStorage` + adapters, `lockout` policy prop, `onLock`/`onUnlock`, `resetToSetup`, example app, walked on a real iPhone (iOS 26.3). 🔜 iOS 27: Expo 54's template crashes at launch when built with the iOS 27 SDK (no UIScene) — an app-template issue, not this library |
+| 0.2 💭  | Optional biometric step (`expo-local-authentication`) reporting through the same `attempt`; `onWrongAttempt`                                                                                                                                                                                                |
 
-## Example app 🔜
+## Example app ✅
 
-`example/` will hold an Expo app with a deliberately different unlock screen (a pattern grid), to prove nothing here assumes a PIN pad.
+`example/` is an Expo app with two deliberately different unlock screens — a 3×3 pattern and a
+passphrase — sharing **one** wrong-attempt counter, to prove nothing here assumes a PIN pad. Its
+home screen shows the live lock state, a file picker with and without a hold, and a log of
+`onLock`, `onUnlock` and the library's own reasons (also printed to the console as
+`[lock-gate-demo] …`). "Reset demo" uses `resetToSetup()`.
+
+```bash
+cd example && npx expo run:android    # or: npx expo run:ios
+```
