@@ -1,8 +1,8 @@
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
 
-// The example runs the library straight from ../src (installed as "file:.."), so an
-// edit to the library shows up on reload with no build step.
+// The example installs the library as "file:..", so it runs the compiled dist/ — the
+// same files npm ships. Run `npm run dev` in the library to rebuild dist/ on every edit.
 const projectRoot = __dirname;
 const libraryRoot = path.resolve(projectRoot, '..');
 const libraryModules = path.join(libraryRoot, 'node_modules');
