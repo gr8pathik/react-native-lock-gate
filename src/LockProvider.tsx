@@ -40,6 +40,9 @@ import { resetToSetup as runResetToSetup } from './reset';
 import { decideOnResume, lockTransition, LockStatus } from './resume';
 import { DEFAULT_LOCKOUT_STORAGE_KEY, LockoutStorage, secureStoreLockoutStorage } from './storage';
 
+/** Left the foreground. Android goes straight to 'background'; iOS passes through 'inactive'. */
+const isAway = (state: string | null | undefined) => state === 'inactive' || state === 'background';
+
 export interface LockLogger {
   log(message: string): void;
 }
@@ -108,7 +111,8 @@ export const LockProvider: React.FC<LockProviderProps> = ({
   const [lockoutState, setLockoutState] = useState<LockoutState>(NO_LOCKOUT);
   const lockoutStateRef = useRef(lockoutState);
 
-  const appState = useRef<AppStateStatus>(AppState.currentState);
+  // React Native 0.88 types this as `string | null | undefined`: it can be unknown at mount.
+  const appState = useRef<string | null | undefined>(AppState.currentState);
   const backgroundedAt = useRef<number | null>(null);
   const statusRef = useRef<LockStatus>(status);
   statusRef.current = status;
@@ -232,12 +236,12 @@ export const LockProvider: React.FC<LockProviderProps> = ({
       appState.current = next;
 
       // Android emits 'background' on an app switch; iOS 'inactive' first.
-      if (previous === 'active' && next.match(/inactive|background/)) {
+      if (previous === 'active' && isAway(next)) {
         backgroundedAt.current = Date.now();
         return;
       }
 
-      if (!previous.match(/inactive|background/) || next !== 'active') return;
+      if (!isAway(previous) || next !== 'active') return;
 
       const since = backgroundedAt.current;
       backgroundedAt.current = null;
