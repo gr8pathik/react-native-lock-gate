@@ -409,6 +409,44 @@ Ready-made:
 
 If `write` fails, the attempt still counts for this session and the failure goes to `logger`.
 
+#### Bare React Native: bring your own storage
+
+Without Expo, `secureStoreLockoutStorage` is unavailable — passing no `storage` throws at mount
+rather than falling back to memory. **Do not ship `memoryLockoutStorage`**: killing the app would
+hand out fresh attempts. An adapter over [`react-native-keychain`](https://github.com/oblador/react-native-keychain)
+is a few lines:
+
+```ts
+import * as Keychain from 'react-native-keychain';
+import type { LockoutStorage } from 'react-native-lock-gate';
+
+export function keychainLockoutStorage(service: string): LockoutStorage {
+  return {
+    async read() {
+      const saved = await Keychain.getGenericPassword({ service });
+      if (!saved) return null;
+      try {
+        const { failureCount, lockedUntil } = JSON.parse(saved.password);
+        if (!Number.isInteger(failureCount)) return null;
+        return { failureCount, lockedUntil: typeof lockedUntil === 'number' ? lockedUntil : null };
+      } catch {
+        return null; // a corrupt value must never lock anyone out for good
+      }
+    },
+    async write(state) {
+      await Keychain.setGenericPassword('lockout', JSON.stringify(state), { service });
+    },
+    async clear() {
+      await Keychain.resetGenericPassword({ service });
+    },
+  };
+}
+```
+
+Then `<LockProvider storage={keychainLockoutStorage('my-app.lockout')} …>`. Walked with
+`react-native-keychain` 11.0.0 in a bare React Native 0.88 release build on an Android emulator:
+five wrong tries, kill the app, relaunch — the next try is still `locked-out`. Not yet walked on iOS.
+
 ### Pure functions ✅
 
 No React, no clock. `now` is always passed in, so you can test them and use them anywhere.
@@ -488,3 +526,7 @@ home screen shows the live lock state, a file picker with and without a hold, an
 ```bash
 cd example && npx expo run:android    # or: npx expo run:ios
 ```
+
+The example runs the compiled `dist/` — the same files npm ships — not `src/`. While editing the
+library, keep `npm run dev` running in the repo root; it rebuilds `dist/` on every save and Metro
+reloads. `npm start` in `example/` builds once before starting.
