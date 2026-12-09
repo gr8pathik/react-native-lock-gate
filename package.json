@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "description": "Headless app lock for React Native: a gate above navigation, escalating lockout, and background auto-lock with holds",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gr8pathik/react-native-lock-gate.git"
+  },
+  "homepage": "https://github.com/gr8pathik/react-native-lock-gate#readme",
+  "bugs": "https://github.com/gr8pathik/react-native-lock-gate/issues",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -31,6 +37,7 @@
   "author": "Pathik Gandhi",
   "license": "MIT",
   "peerDependencies": {
+    "expo-file-system": ">=19",
     "expo-secure-store": "*",
     "react": "*",
     "react-native": "*"
@@ -55,6 +62,9 @@
     "dist"
   ],
   "peerDependenciesMeta": {
+    "expo-file-system": {
+      "optional": true
+    },
     "expo-secure-store": {
       "optional": true
     }

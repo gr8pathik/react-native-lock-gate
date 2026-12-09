@@ -73,6 +73,63 @@ export function secureStoreLockoutStorage(key: string): LockoutStorage {
   };
 }
 
+interface FileSystemModule {
+  Paths: { document: unknown };
+  File: new (
+    dir: unknown,
+    name: string,
+  ) => {
+    readonly exists: boolean;
+    text(): Promise<string>;
+    // Sync in expo-file-system 19 (SDK 54), async from SDK 58.
+    write(content: string): void | Promise<void>;
+    delete(): void;
+  };
+}
+
+// A plain name inside the documents folder: no separators, and no leading dot,
+// which rules out "." and ".." as well as hidden files.
+const FILE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
+
+/** expo-file-system is an optional peer dependency, loaded like expo-secure-store. */
+function loadFileSystem(): FileSystemModule {
+  try {
+    return require('expo-file-system') as FileSystemModule;
+  } catch {
+    throw new Error(
+      'lock-gate: expo-file-system is not installed. Install it, or pass your own `storage` to LockProvider.',
+    );
+  }
+}
+
+/**
+ * The default. Keeps the counter as JSON in a file in the app's documents
+ * folder, so it has the same lifetime as the app's own data: deleted with the
+ * app, and backed up or restored only under the app's own backup rules. The
+ * Keychain, by contrast, survives deleting an app on iOS.
+ */
+export function fileLockoutStorage(name: string): LockoutStorage {
+  if (!FILE_NAME.test(name)) {
+    throw new Error(`lock-gate: storage file name must match ${FILE_NAME}, got "${name}"`);
+  }
+  const { File, Paths } = loadFileSystem();
+  const file = () => new File(Paths.document, name);
+
+  return {
+    read: async () => {
+      const f = file();
+      return f.exists ? parse(await f.text()) : null;
+    },
+    write: async (state) => {
+      await file().write(JSON.stringify(state));
+    },
+    clear: async () => {
+      const f = file();
+      if (f.exists) f.delete();
+    },
+  };
+}
+
 /**
  * Keeps the counter in memory only: killing the app resets it. For tests and
  * demos, never for a real lock.

@@ -22,6 +22,7 @@ export {
 export type { LockoutState, LockoutVerdict, LockoutPolicy } from './lockout';
 
 export {
+  fileLockoutStorage,
   secureStoreLockoutStorage,
   memoryLockoutStorage,
   DEFAULT_LOCKOUT_STORAGE_KEY,

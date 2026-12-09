@@ -14,9 +14,99 @@ jest.mock(
   { virtual: true },
 );
 
-import { secureStoreLockoutStorage, memoryLockoutStorage } from './storage';
+/**
+ * expo-file-system's File, reduced to what the adapter uses. `write` is
+ * swapped between sync (SDK 54) and async (SDK 58) to cover both.
+ */
+const files = new Map<string, string>();
+let asyncWrite = true;
+jest.mock(
+  'expo-file-system',
+  () => ({
+    Paths: { document: { uri: 'file:///documents/' } },
+    File: class {
+      private name: string;
+      constructor(_dir: unknown, name: string) {
+        this.name = name;
+      }
+      get exists() {
+        return files.has(this.name);
+      }
+      async text() {
+        if (!files.has(this.name)) throw new Error('missing file');
+        return files.get(this.name)!;
+      }
+      write(content: string) {
+        if (!asyncWrite) return void files.set(this.name, content);
+        return new Promise<void>((resolve) =>
+          setTimeout(() => resolve(void files.set(this.name, content)), 0),
+        );
+      }
+      delete() {
+        if (!files.delete(this.name)) throw new Error('missing file');
+      }
+    },
+  }),
+  { virtual: true },
+);
 
-beforeEach(() => store.clear());
+import { secureStoreLockoutStorage, memoryLockoutStorage, fileLockoutStorage } from './storage';
+
+beforeEach(() => {
+  store.clear();
+  files.clear();
+  asyncWrite = true;
+});
+
+describe('fileLockoutStorage', () => {
+  it('round-trips a state in a file of the given name', async () => {
+    const s = fileLockoutStorage('app.lockout');
+    await s.write({ failureCount: 5, lockedUntil: 123 });
+    expect(JSON.parse(files.get('app.lockout')!)).toEqual({ failureCount: 5, lockedUntil: 123 });
+    expect(await s.read()).toEqual({ failureCount: 5, lockedUntil: 123 });
+  });
+
+  it('finishes writing before resolving, when write is async (SDK 58)', async () => {
+    await fileLockoutStorage('app.lockout').write({ failureCount: 1, lockedUntil: null });
+    expect(files.has('app.lockout')).toBe(true);
+  });
+
+  it('also works when write is sync (SDK 54)', async () => {
+    asyncWrite = false;
+    const s = fileLockoutStorage('app.lockout');
+    await s.write({ failureCount: 2, lockedUntil: null });
+    expect(await s.read()).toEqual({ failureCount: 2, lockedUntil: null });
+  });
+
+  it('reads a missing file as null', async () => {
+    expect(await fileLockoutStorage('app.lockout').read()).toBeNull();
+  });
+
+  it.each([['not json'], ['"a string"'], ['null'], ['{"failureCount":"3"}']])(
+    'treats a corrupt file %s as no state rather than a permanent lock',
+    async (raw) => {
+      files.set('app.lockout', raw);
+      expect(await fileLockoutStorage('app.lockout').read()).toBeNull();
+    },
+  );
+
+  it('clear removes only its own file, and is fine when there is none', async () => {
+    files.set('other', 'x');
+    const s = fileLockoutStorage('app.lockout');
+    await s.clear();
+    await s.write({ failureCount: 1, lockedUntil: null });
+    await s.clear();
+    expect(files.has('app.lockout')).toBe(false);
+    expect(files.get('other')).toBe('x');
+  });
+
+  it.each([[''], ['has space'], ['slash/name'], ['..'], ['.hidden']])(
+    'rejects name %p, which could leave the documents folder or hide the file',
+    (name) => {
+      expect(() => fileLockoutStorage(name)).toThrow(/name/i);
+    },
+  );
+});
 
 describe('secureStoreLockoutStorage', () => {
   it('round-trips a state under the given key', async () => {

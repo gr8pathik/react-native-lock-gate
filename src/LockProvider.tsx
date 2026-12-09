@@ -38,7 +38,7 @@ import {
 } from './lockout';
 import { resetToSetup as runResetToSetup } from './reset';
 import { decideOnResume, lockTransition, LockStatus } from './resume';
-import { DEFAULT_LOCKOUT_STORAGE_KEY, LockoutStorage, secureStoreLockoutStorage } from './storage';
+import { DEFAULT_LOCKOUT_STORAGE_KEY, fileLockoutStorage, LockoutStorage } from './storage';
 
 /** Left the foreground. Android goes straight to 'background'; iOS passes through 'inactive'. */
 const isAway = (state: string | null | undefined) => state === 'inactive' || state === 'background';
@@ -55,8 +55,9 @@ export interface LockProviderProps {
   /** Receives lock decisions. Messages carry reasons, never user data. */
   logger?: LockLogger;
   /**
-   * Where the wrong-attempt counter lives. Read once, on mount. Defaults to
-   * expo-secure-store under DEFAULT_LOCKOUT_STORAGE_KEY.
+   * Where the wrong-attempt counter lives. Read once, on mount. Defaults to a
+   * file named DEFAULT_LOCKOUT_STORAGE_KEY in the app's documents folder
+   * (expo-file-system), so it is deleted with the app.
    */
   storage?: LockoutStorage;
   /** Free attempts, then the waits. Throws on an invalid policy. */
@@ -132,7 +133,7 @@ export const LockProvider: React.FC<LockProviderProps> = ({
 
   // Created once. Swapping storage mid-session would split the counter.
   const [store] = useState<LockoutStorage>(
-    () => storage ?? secureStoreLockoutStorage(DEFAULT_LOCKOUT_STORAGE_KEY),
+    () => storage ?? fileLockoutStorage(DEFAULT_LOCKOUT_STORAGE_KEY),
   );
 
   /**
