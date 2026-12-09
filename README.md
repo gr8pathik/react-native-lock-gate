@@ -240,9 +240,11 @@ The wrong-try counter is saved so that killing the app doesn't hand out fresh tr
 is a small file, `lock-gate.lockout`, in your app's documents folder (`expo-file-system`). It holds
 only `{ failureCount, lockedUntil }`, never the secret.
 
-**Keep the counter where your secret is.** The file is deleted with the app, so a reinstall starts
-fresh. If your secret lives in the iOS Keychain, which survives deleting the app, a fresh counter
-would give free guesses against an old secret: keep both in files, or both in the Keychain.
+**Keep the counter where your secret is.** The file lives and dies with your app's other files:
+deleting the app removes it, and if Android's Auto Backup restores your app's files on reinstall, the
+counter comes back with them. If your secret lives in the iOS Keychain, which survives deleting the
+app, a fresh counter would give free guesses against an old secret: keep both in files, or both in
+the Keychain.
 
 <details>
 <summary><b>Adapters and your own storage</b></summary>
