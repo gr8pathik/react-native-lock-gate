@@ -4,7 +4,7 @@
 
 # react-native-lock-gate
 
-> Not yet published. Until 0.1 the API may change.
+> Version 0.x: a minor release may still change the API.
 
 **A headless app lock for React Native and Expo.** You draw the lock screen and check the secret.
 The library decides _when_ the app locks, _how long_ to wait after wrong tries, and _when not_ to lock.
