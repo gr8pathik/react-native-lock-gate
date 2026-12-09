@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627" font-family="Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <title>react-native-lock-gate: you design the lock, it decides when</title>
-  <rect width="1200" height="627" rx="20" fill="#1a1a18"/>
-  <circle cx="980" cy="320" r="230" fill="#f59e0b" fill-opacity="0.05"/>
+  <rect x="0.5" y="0.5" width="1199" height="626" rx="20" fill="#1a1a18" stroke="rgba(255, 255, 255, 0.1)"/>
+  <circle cx="975" cy="320" r="210" fill="#f59e0b" fill-opacity="0.05"/>
 
   <text x="64" y="178" font-size="18" fill="#f59e0b" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-weight="600">react-native-lock-gate</text>
   <text x="64" y="248" font-size="44" fill="#ffffff" font-weight="700">You design the lock.</text>

@@ -100,8 +100,8 @@ const placed = (id, cx, bottom, deg, screen) =>
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627" font-family="${SANS}">
   <title>react-native-lock-gate: you design the lock, it decides when</title>
-  <rect width="1200" height="627" rx="20" fill="${C.bg}"/>
-  <circle cx="980" cy="320" r="230" fill="${C.accent}" fill-opacity="0.05"/>
+  <rect x="0.5" y="0.5" width="1199" height="626" rx="20" fill="${C.bg}" stroke="${C.line}"/>
+  <circle cx="975" cy="320" r="210" fill="${C.accent}" fill-opacity="0.05"/>
 
   ${t(64, 178, 'react-native-lock-gate', 18, C.accent, `font-family="${MONO}" font-weight="600"`)}
   ${t(64, 248, 'You design the lock.', 44, C.text, 'font-weight="700"')}
