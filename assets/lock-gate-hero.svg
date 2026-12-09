@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627" font-family="Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title>react-native-lock-gate: you design the lock, it decides when</title>
+  <rect width="1200" height="627" rx="20" fill="#1a1a18"/>
+  <circle cx="980" cy="320" r="230" fill="#f59e0b" fill-opacity="0.05"/>
+
+  <text x="64" y="178" font-size="18" fill="#f59e0b" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-weight="600">react-native-lock-gate</text>
+  <text x="64" y="248" font-size="44" fill="#ffffff" font-weight="700">You design the lock.</text>
+  <text x="64" y="308" font-size="44" fill="#ffffff" font-weight="700">We decide when.</text>
+  <text x="64" y="360" font-size="19" fill="rgba(255, 255, 255, 0.6)" >An app lock for React Native.</text>
+  <text x="64" y="388" font-size="19" fill="rgba(255, 255, 255, 0.6)" >No UI included: bring your own lock screen.</text>
+  <rect x="64" y="434" width="392" height="44" rx="10" fill="rgba(255, 255, 255, 0.07)" stroke="rgba(255, 255, 255, 0.1)"/>
+  <text x="84" y="462" font-size="16" fill="#ffffff" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">npm install react-native-lock-gate</text>
+
+  <g transform="rotate(0 645 475) translate(568 174) scale(0.7)"><clipPath id="app"><rect x="9" y="9" width="202" height="412" rx="26"/></clipPath>
+    <rect x="0" y="0" width="220" height="430" rx="34" fill="#20201e" stroke="rgba(255, 255, 255, 0.1)" stroke-width="2"/>
+    <g clip-path="url(#app)"><rect x="9" y="9" width="202" height="412" fill="#252523"/>
+    <rect x="27" y="33" width="100" height="12" rx="6" fill="rgba(255, 255, 255, 0.12)"/><rect x="21" y="65" width="178" height="62" rx="12" fill="rgba(255, 255, 255, 0.07)"/>
+      <circle cx="49" cy="96" r="14" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="83" width="100" height="10" rx="5" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="101" width="60" height="8" rx="4" fill="rgba(255, 255, 255, 0.07)"/><rect x="21" y="139" width="178" height="62" rx="12" fill="rgba(255, 255, 255, 0.07)"/>
+      <circle cx="49" cy="170" r="14" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="157" width="80" height="10" rx="5" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="175" width="90" height="8" rx="4" fill="rgba(255, 255, 255, 0.07)"/><rect x="21" y="213" width="178" height="62" rx="12" fill="rgba(255, 255, 255, 0.07)"/>
+      <circle cx="49" cy="244" r="14" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="231" width="110" height="10" rx="5" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="249" width="50" height="8" rx="4" fill="rgba(255, 255, 255, 0.07)"/><rect x="21" y="287" width="178" height="62" rx="12" fill="rgba(255, 255, 255, 0.07)"/>
+      <circle cx="49" cy="318" r="14" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="305" width="70" height="10" rx="5" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="323" width="80" height="8" rx="4" fill="rgba(255, 255, 255, 0.07)"/><rect x="21" y="361" width="178" height="62" rx="12" fill="rgba(255, 255, 255, 0.07)"/>
+      <circle cx="49" cy="392" r="14" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="379" width="90" height="10" rx="5" fill="rgba(255, 255, 255, 0.12)"/>
+      <rect x="73" y="397" width="65" height="8" rx="4" fill="rgba(255, 255, 255, 0.07)"/></g></g>
+
+  <line x1="728" y1="320" x2="822" y2="320" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 7"/>
+  <polyline points="810,312 822,320 810,328" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="768" cy="320" r="25" fill="#1a1a18" stroke="#f59e0b" stroke-width="2.5"/>
+  <circle cx="768" cy="320" r="12" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
+  <polyline points="768,313 768,320 773,323" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+
+  <g transform="rotate(-8 918 482) translate(841 181) scale(0.7)"><clipPath id="pin"><rect x="9" y="9" width="202" height="412" rx="26"/></clipPath>
+    <rect x="0" y="0" width="220" height="430" rx="34" fill="#20201e" stroke="rgba(255, 255, 255, 0.1)" stroke-width="2"/>
+    <g clip-path="url(#pin)"><g transform="translate(110 79) scale(0.9)">
+    <rect x="-15" y="0" width="30" height="24" rx="6" fill="none" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2.6"/>
+    <path d="M -9 0 v -7 a 9 9 0 0 1 18 0 v 7" fill="none" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2.6"/></g><circle cx="77" cy="139" r="6" fill="rgba(255, 255, 255, 0.6)" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2"/><circle cx="99" cy="139" r="6" fill="rgba(255, 255, 255, 0.6)" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2"/><circle cx="121" cy="139" r="6" fill="none" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2"/><circle cx="143" cy="139" r="6" fill="none" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2"/><circle cx="58" cy="194" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="110" cy="194" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="162" cy="194" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="58" cy="246" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="110" cy="246" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="162" cy="246" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="58" cy="298" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="110" cy="298" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="162" cy="298" r="19" fill="rgba(255, 255, 255, 0.07)"/><circle cx="110" cy="350" r="19" fill="rgba(255, 255, 255, 0.07)"/></g></g>
+  <g transform="rotate(8 1068 482) translate(991 181) scale(0.7)"><clipPath id="pass"><rect x="9" y="9" width="202" height="412" rx="26"/></clipPath>
+    <rect x="0" y="0" width="220" height="430" rx="34" fill="#20201e" stroke="rgba(255, 255, 255, 0.1)" stroke-width="2"/>
+    <g clip-path="url(#pass)"><g transform="translate(110 79) scale(0.9)">
+    <rect x="-15" y="0" width="30" height="24" rx="6" fill="none" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2.6"/>
+    <path d="M -9 0 v -7 a 9 9 0 0 1 18 0 v 7" fill="none" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2.6"/></g>
+    <circle cx="110" cy="184" r="34" fill="none" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2.4" stroke-dasharray="14 8"/>
+    <circle cx="99" cy="177" r="3" fill="rgba(255, 255, 255, 0.6)"/><circle cx="121" cy="177" r="3" fill="rgba(255, 255, 255, 0.6)"/>
+    <path d="M 98 193 q 12 10 24 0" fill="none" stroke="rgba(255, 255, 255, 0.6)" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="31" y="259" width="158" height="40" rx="10" fill="rgba(255, 255, 255, 0.07)"/>
+    <circle cx="53" cy="279" r="4.5" fill="rgba(255, 255, 255, 0.6)"/><circle cx="71" cy="279" r="4.5" fill="rgba(255, 255, 255, 0.6)"/><circle cx="89" cy="279" r="4.5" fill="rgba(255, 255, 255, 0.6)"/><circle cx="107" cy="279" r="4.5" fill="rgba(255, 255, 255, 0.6)"/><circle cx="125" cy="279" r="4.5" fill="rgba(255, 255, 255, 0.6)"/><circle cx="143" cy="279" r="4.5" fill="rgba(255, 255, 255, 0.6)"/>
+    <rect x="31" y="315" width="158" height="40" rx="10" fill="#f59e0b" fill-opacity="0.5"/></g></g>
+  <g transform="rotate(0 993 478) translate(916 177) scale(0.7)"><clipPath id="pattern"><rect x="9" y="9" width="202" height="412" rx="26"/></clipPath>
+    <rect x="0" y="0" width="220" height="430" rx="34" fill="#20201e" stroke="rgba(255, 255, 255, 0.1)" stroke-width="2"/>
+    <g clip-path="url(#pattern)"><g transform="translate(110 79) scale(0.9)">
+    <rect x="-15" y="0" width="30" height="24" rx="6" fill="none" stroke="#fff" stroke-width="2.6"/>
+    <path d="M -9 0 v -7 a 9 9 0 0 1 18 0 v 7" fill="none" stroke="#fff" stroke-width="2.6"/></g>
+    <polyline points="60,179 110,179 110,229 160,279" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="179" r="10" fill="#f59e0b"/><circle cx="110" cy="179" r="10" fill="#f59e0b"/><circle cx="160" cy="179" r="7" fill="rgba(255, 255, 255, 0.18)"/><circle cx="60" cy="229" r="7" fill="rgba(255, 255, 255, 0.18)"/><circle cx="110" cy="229" r="10" fill="#f59e0b"/><circle cx="160" cy="229" r="7" fill="rgba(255, 255, 255, 0.18)"/><circle cx="60" cy="279" r="7" fill="rgba(255, 255, 255, 0.18)"/><circle cx="110" cy="279" r="7" fill="rgba(255, 255, 255, 0.18)"/><circle cx="160" cy="279" r="10" fill="#f59e0b"/></g></g>
+</svg>
