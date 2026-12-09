@@ -6,7 +6,7 @@ import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LockGate, LockProvider } from 'react-native-lock-gate';
 import { logEvent } from '../src/events';
-import { isSetUp, lockoutStorage } from '../src/secrets';
+import { isSetUp } from '../src/secrets';
 import { S } from '../src/strings';
 import { UnlockScreen } from '../src/UnlockScreen';
 
@@ -15,7 +15,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <LockProvider
         isSetUp={isSetUp}
-        storage={lockoutStorage}
+        // No `storage`: the library's default, a file deleted with the app.
         onLock={() => logEvent('lock', S.eventLock)}
         onUnlock={() => logEvent('unlock', S.eventUnlock)}
         // The library's own reasons for each decision. They never carry user data.
